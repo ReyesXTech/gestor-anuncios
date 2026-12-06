@@ -205,12 +205,10 @@ if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
         # Alembic applied?
         ALREV=$(docker exec postgres-gestor psql -U gestor -d gestor_anuncios -tAc \
                 "SELECT version_num FROM alembic_version;" 2>/dev/null | tr -d '[:space:]')
-        if [ "$ALREV" = "0001_initial" ]; then
-            ok "alembic migration applied (0001_initial)"
-        elif [ -z "$ALREV" ]; then
+        if [ -z "$ALREV" ]; then
             fail "no alembic migration applied (run: cd backend && alembic upgrade head)"
         else
-            warn "alembic at revision: $ALREV"
+            ok "alembic revision: $ALREV"
         fi
 
         # Tables exist?

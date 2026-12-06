@@ -113,7 +113,7 @@ def main() -> int:
             print(f"  ★ predeterminada: {default_page}")
             if not args.dry_run:
                 for page in db.execute(select(FacebookPage)).scalars():
-                    page.is_default = page.name == default_page
+                    page.is_default = page.name.lower() == default_page.lower()
                 db.flush()
 
         assigned = 0
