@@ -107,6 +107,34 @@ Todo lo que no es código vive en `GESTOR_DATA_DIR` (por defecto `~/.local/share
 - El script escribe un log auditable en `$GESTOR_DATA_DIR/migration-*.log`.
 - Activar el hook de secretos/PII: `bash scripts/install-hooks.sh`.
 
+## 🐳 Docker Compose
+
+Pensado para levantar db + api de forma reproducible. La automatización Pydoll
+sigue corriendo en el host (necesita Chrome y la sesión de Facebook).
+
+```bash
+# Si tienes el contenedor manual antiguo, deténlo antes (usa el mismo puerto/volumen)
+docker stop postgres-gestor
+
+make up          # build + db + api
+make migrate     # alembic upgrade head dentro del contenedor
+# http://127.0.0.1:8000
+```
+
+- `make logs`, `make down`, `make ps`, `make shell`.
+- Los datos siguen en `GESTOR_DATA_DIR`: uploads, logs y backups se montan ahí.
+- El contenedor de la API usa un usuario no root.
+
+## 🔐 Seguridad local
+
+- **API key opcional:** define `API_KEY=...` en `.env` para exigir `X-API-Key` en `/api/*` (excepto `/api/health`). Si está vacía, todo sigue funcionando en local.
+  - El frontend la pide una vez y la guarda en `sessionStorage`.
+  - El bot de `automation/` la lee de la variable `API_KEY`.
+- **CORS configurable:** `CORS_ORIGINS=http://localhost:8000,http://127.0.0.1:8000`.
+- **Abrir carpeta:** `ENABLE_OPEN_FOLDER=false` desactiva el endpoint que abre el explorador de Windows.
+- **Uploads:** se valida el contenido real con Pillow (no solo el `Content-Type`) y se limita el número de píxeles (`MAX_IMAGE_PIXELS`).
+- **Errores:** `DEBUG_ERRORS=false` oculta el detalle interno en respuestas 500.
+
 ## 🤖 Automatización de Facebook (opcional)
 
 ```bash

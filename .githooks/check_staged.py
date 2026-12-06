@@ -100,6 +100,8 @@ def path_reason(path: str) -> str | None:
 
     if name == ".env.example":
         return None
+    if normalized == "docker/postgres-init.sql":
+        return None  # inicialización versionada, sin datos
     if name == ".env" or name.startswith(".env.") or name.endswith(".env"):
         return "archivo de entorno/secreto"
     if name in FORBIDDEN_NAMES:

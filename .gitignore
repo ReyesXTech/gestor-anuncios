@@ -28,6 +28,7 @@ data/
 # Copias de seguridad y volcados de base de datos (contienen datos de clientes)
 backups/
 *.sql
+!docker/*.sql
 *.sql.gz
 *.dump
 *.tgz
