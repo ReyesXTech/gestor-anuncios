@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a1929" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <title>Gestor de Anuncios</title>
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+
+  <div id="rates-banner" class="rates-banner hidden" role="status">
+    <span class="rates-banner__text"></span>
+    <a href="#" class="rates-banner__link" data-nav="rates">Configurar</a>
+  </div>
+
+  <header class="header">
+    <div class="header__inner">
+      <div class="header__brand">
+        <h1 class="header__title">Gestor</h1>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Secciones">
+        <button class="tab tab--active" data-nav="listings" role="tab">Anuncios</button>
+        <button class="tab" data-nav="providers" role="tab">Proveedores</button>
+        <button class="tab" data-nav="sales" role="tab">Ventas</button>
+        <button class="tab" data-nav="rates" role="tab">Tasas</button>
+      </nav>
+
+      <div class="header__actions">
+        <div class="segmented" id="base-currency-switch" role="group" aria-label="Moneda base">
+          <button type="button" class="segmented__btn segmented__btn--active" data-base="USD">USD</button>
+          <button type="button" class="segmented__btn" data-base="CUP">CUP</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="main">
+    <div id="view-root" class="view-root">
+      <div class="placeholder">
+        <h2>Cargando…</h2>
+        <p>Si ves esto por más de un segundo, mira la consola del navegador.</p>
+      </div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav" role="tablist" aria-label="Navegación">
+    <button type="button" class="bottom-nav__btn bottom-nav__btn--active" data-nav="listings">
+      <span class="bottom-nav__icon" aria-hidden="true">▤</span>
+      <span class="bottom-nav__label">Anuncios</span>
+    </button>
+    <button type="button" class="bottom-nav__btn" data-nav="providers">
+      <span class="bottom-nav__icon" aria-hidden="true">◍</span>
+      <span class="bottom-nav__label">Proveedores</span>
+    </button>
+    <button type="button" class="bottom-nav__btn" data-nav="sales">
+      <span class="bottom-nav__icon" aria-hidden="true">💰</span>
+      <span class="bottom-nav__label">Ventas</span>
+    </button>
+    <button type="button" class="bottom-nav__btn" data-nav="rates">
+      <span class="bottom-nav__icon" aria-hidden="true">⇄</span>
+      <span class="bottom-nav__label">Tasas</span>
+    </button>
+  </nav>
+
+  <button type="button" class="fab" id="fab-add" aria-label="Agregar anuncio">+</button>
+
+  <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <div id="automation-running-bar" class="automation-running-bar hidden" role="status">
+    <span class="automation-running-bar__dot" aria-hidden="true"></span>
+    <span class="automation-running-bar__text">Job en curso…</span>
+    <button type="button" class="btn btn--danger btn--sm" id="automation-stop-global">Detener</button>
+  </div>
+
+  <div id="automation-resume-bar" class="automation-running-bar hidden" role="status">
+    <span class="automation-running-bar__text" id="automation-resume-text">Job incompleto</span>
+    <button type="button" class="btn btn--primary btn--sm" id="automation-resume-btn">Retomar</button>
+    <button type="button" class="btn btn--ghost btn--sm" id="automation-discard-btn">Descartar</button>
+  </div>
+
+  <div id="modal-root"></div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
