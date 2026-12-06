@@ -70,7 +70,11 @@ docker exec postgres-gestor psql -U gestor -d gestor_anuncios \
 ```bash
 git clone https://github.com/ReyesXTech/gestor-anuncios.git
 cd gestor-anuncios
-cp .env.example .env          # ajusta DATABASE_URL y USER_PHONE
+
+# Datos fuera del repo (uploads, logs, backups, perfil de Chrome, .env)
+export GESTOR_DATA_DIR="$HOME/.local/share/gestor-anuncios"
+mkdir -p "$GESTOR_DATA_DIR"
+cp .env.example "$GESTOR_DATA_DIR/.env"   # ajusta DATABASE_URL y USER_PHONE
 
 cd backend
 python3 -m venv .venv && source .venv/bin/activate
@@ -82,6 +86,26 @@ uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 **3. Abrir** http://127.0.0.1:8000 · API docs en http://127.0.0.1:8000/docs
 
 > Datos de prueba: `python seed.py --reset --listings 200` (desde `backend/`, sin datos reales).
+
+### Datos y backups
+
+Todo lo que no es código vive en `GESTOR_DATA_DIR` (por defecto `~/.local/share/gestor-anuncios`):
+
+```text
+~/.local/share/gestor-anuncios/
+├── .env
+├── uploads/
+├── logs/
+├── backups/
+├── chrome_profile/          # perfil de Chrome / sesión de Facebook
+└── automation/logs/
+```
+
+- Si `DATA_DIR` todavía no existe, la app usa las rutas antiguas dentro del repo como **fallback** (sin downtime).
+- Migrar una instalación existente: `bash scripts/migrate-data.sh --apply`.
+- Revertir: `bash scripts/migrate-data.sh --rollback --apply`.
+- El script escribe un log auditable en `$GESTOR_DATA_DIR/migration-*.log`.
+- Activar el hook de secretos/PII: `bash scripts/install-hooks.sh`.
 
 ## 🤖 Automatización de Facebook (opcional)
 
@@ -103,9 +127,9 @@ El estado del lote es reanudable y los jobs se controlan desde `/api/automation`
 backend/      FastAPI · modelos · routers · servicios · migraciones · tests
 frontend/     HTML + CSS + JS vanilla (módulos ES)
 automation/   Pydoll + Chrome para publicar en Facebook
-scripts/      check.sh (entorno) · export-flat.sh (export para IA)
-uploads/      imágenes (no versionadas)
-logs/         logs de la app (no versionados)
+scripts/      check.sh · migrate-data.sh · install-hooks.sh
+.githooks/    hook pre-commit (secretos y PII)
+~/.local/share/gestor-anuncios/   datos reales (fuera del repo)
 ```
 
 ## ✅ Tests
@@ -119,8 +143,9 @@ bash ../scripts/check.sh     # verificación completa del entorno
 ## 🔒 Notas
 
 - Pensada para ejecutarse **en local** (`127.0.0.1`). No incluye autenticación: no la expongas a Internet sin añadirla.
-- `.env`, `uploads/`, `logs/`, backups y perfiles de navegador están fuera del repositorio.
+- `.env`, `uploads/`, `logs/`, backups y perfiles de navegador viven en `GESTOR_DATA_DIR`, fuera del repositorio.
 - Los datos de clientes y las semillas con información real **no se versionan**.
+- El hook `pre-commit` bloquea secretos, teléfonos y rutas personales antes de commitear.
 
 ---
 

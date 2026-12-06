@@ -28,8 +28,14 @@ else
     exit 2
 fi
 
+DATA_DIR="${GESTOR_DATA_DIR:-$HOME/.local/share/gestor-anuncios}"
+ENV_FILE="$DATA_DIR/.env"; [ -f "$ENV_FILE" ] || ENV_FILE="$ROOT/.env"
+UPLOADS_DIR="$DATA_DIR/uploads"; [ -d "$UPLOADS_DIR" ] || UPLOADS_DIR="$ROOT/uploads"
+LOGS_DIR="$DATA_DIR/logs"; [ -d "$LOGS_DIR" ] || LOGS_DIR="$ROOT/logs"
+
 echo -e "${CYAN}Checking: $ROOT${NC}"
 echo -e "${DIM}$(date)${NC}"
+echo -e "${DIM}DATA_DIR: $DATA_DIR${NC}"
 
 # ============ 1. System ============
 sec "System"
@@ -60,7 +66,6 @@ fi
 sec "Project structure"
 
 req=(
-    ".env"
     ".gitignore"
     "backend/requirements.txt"
     "backend/alembic.ini"
@@ -90,9 +95,10 @@ for f in "${req[@]}"; do
 done
 
 # Directories
-for d in "uploads" "logs" "backend/alembic/versions"; do
-    [ -d "$ROOT/$d" ] && ok "dir: $d" || warn "missing dir: $d"
+for d in "$UPLOADS_DIR" "$LOGS_DIR"; do
+    [ -d "$d" ] && ok "dir: $d" || warn "missing dir: $d"
 done
+[ -d "$ROOT/backend/alembic/versions" ] && ok "dir: backend/alembic/versions" || warn "missing dir: backend/alembic/versions"
 
 # Optional Fase 3 services (warn, don't fail, until they exist)
 for f in conversion.py profit.py exchange_rates.py images.py listings.py; do
@@ -106,14 +112,15 @@ done
 # ============ 3. .env ============
 sec "Configuration (.env)"
 
-if [ -f "$ROOT/.env" ]; then
-    if grep -q '^DATABASE_URL=' "$ROOT/.env"; then
-        DBURL=$(grep '^DATABASE_URL=' "$ROOT/.env" | cut -d= -f2-)
+if [ -f "$ENV_FILE" ]; then
+    ok "env file: $ENV_FILE"
+    if grep -q '^DATABASE_URL=' "$ENV_FILE"; then
+        DBURL=$(grep '^DATABASE_URL=' "$ENV_FILE" | cut -d= -f2-)
         ok "DATABASE_URL present"
-        if echo "$DBURL" | grep -q ':5434/'; then
-            ok "port 5434 (correct)"
+        if echo "$DBURL" | grep -q ':5435/'; then
+            ok "port 5435 (correct)"
         else
-            warn "DATABASE_URL does not use 5434 -> $DBURL"
+            warn "DATABASE_URL does not use 5435 -> $DBURL"
         fi
         if echo "$DBURL" | grep -q 'gestor_anuncios'; then
             ok "database: gestor_anuncios"
@@ -124,18 +131,18 @@ if [ -f "$ROOT/.env" ]; then
         fail "DATABASE_URL missing in .env"
     fi
 
-    if grep -q '^USER_PHONE=' "$ROOT/.env"; then
-        TEL=$(grep '^USER_PHONE=' "$ROOT/.env" | cut -d= -f2-)
+    if grep -q '^USER_PHONE=' "$ENV_FILE"; then
+        TEL=$(grep '^USER_PHONE=' "$ENV_FILE" | cut -d= -f2-)
         if [[ "$TEL" =~ ^\+53[0-9]{8}$ ]]; then
-            ok "USER_PHONE valid ($TEL)"
+            ok "USER_PHONE valid"
         else
-            warn "USER_PHONE does not match +53XXXXXXXX -> $TEL"
+            warn "USER_PHONE does not match +53XXXXXXXX"
         fi
     else
         fail "USER_PHONE missing in .env"
     fi
 else
-    fail ".env does not exist"
+    fail ".env does not exist (looked at $DATA_DIR/.env and $ROOT/.env)"
 fi
 
 # ============ 4. Virtual environment ============
@@ -181,10 +188,10 @@ if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
         ok "container postgres-gestor running"
 
         PORT=$(docker inspect postgres-gestor --format='{{(index (index .NetworkSettings.Ports "5432/tcp") 0).HostPort}}' 2>/dev/null)
-        if [ "$PORT" = "5434" ]; then
-            ok "host port: 5434"
+        if [ "$PORT" = "5435" ]; then
+            ok "host port: 5435"
         else
-            warn "host port detected: ${PORT:-?} (expected 5434)"
+            warn "host port detected: ${PORT:-?} (expected 5435)"
         fi
 
         EXT=$(docker exec postgres-gestor psql -U gestor -d gestor_anuncios -tAc \
@@ -252,9 +259,9 @@ if [ -x "$VENV_PY" ]; then
     fi
 
     if (cd "$ROOT/backend" && "$VENV_PY" -c "from app.config import settings; assert settings.database_url" >/dev/null 2>&1); then
-        ok "settings load from .env"
+        ok "settings load (DATA_DIR o .env legacy)"
     else
-        fail "settings do not load (check .env)"
+        fail "settings do not load (revisa DATA_DIR/.env)"
     fi
 
     if (cd "$ROOT/backend" && "$VENV_PY" -c "from app.models import Listing, Image, Provider, ExchangeRate, Setting" >/dev/null 2>&1); then
