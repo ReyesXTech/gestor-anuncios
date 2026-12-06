@@ -472,6 +472,10 @@ def open_folder_endpoint(listing_id: int, db: Session = Depends(get_db)):
     Solo funciona en WSL (llamando a explorer.exe).
     """
     from app.config import settings
+    if not settings.enable_open_folder:
+        raise HTTPException(
+            status_code=403, detail="Abrir carpeta está deshabilitado en este entorno"
+        )
     listing = _get_or_404(db, listing_id)
     folder = settings.upload_path / f"listing_{listing_id}"
 

@@ -36,12 +36,23 @@ class Settings(BaseSettings):
     upload_dir: str = "uploads"
     max_img_mb: int = 5
     max_imgs: int = 999
+    max_image_pixels: int = 50_000_000
     log_dir: str = "logs"
     user_phone: str
+
+    # Security / local operation
+    api_key: str | None = None
+    cors_origins: str = "http://localhost:8000,http://127.0.0.1:8000"
+    enable_open_folder: bool = True
+    debug_errors: bool = True
 
     @property
     def data_dir(self) -> Path:
         return DATA_DIR
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
     @property
     def base_dir(self) -> Path:

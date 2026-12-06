@@ -2,12 +2,72 @@
 // All calls return parsed JSON (or null for 204) and throw on non-2xx.
 
 const BASE = "";
+const API_KEY_STORAGE = "gestor_api_key";
+
+function getApiKey() {
+  try {
+    return sessionStorage.getItem(API_KEY_STORAGE) || "";
+  } catch (_e) {
+    return "";
+  }
+}
+
+function setApiKey(key) {
+  try {
+    sessionStorage.setItem(API_KEY_STORAGE, key);
+  } catch (_e) {
+    // sessionStorage puede estar bloqueado; se usará solo en memoria.
+  }
+}
+
+function withApiKey(options, key) {
+  const headers = new Headers(options.headers || {});
+  if (key) headers.set("X-API-Key", key);
+  return { ...options, headers };
+}
+
+function askApiKey() {
+  try {
+    return window.prompt("API key del servidor (déjala vacía si no usas)") || "";
+  } catch (_e) {
+    return "";
+  }
+}
+
+// Varias peticiones del bootstrap pueden recibir 401 a la vez.
+// Comparten una sola pregunta y reintentan con la clave guardada.
+let apiKeyPromptPromise = null;
+
+async function getKeyAfter401(currentKey) {
+  const stored = getApiKey();
+  if (stored && stored !== currentKey) return stored;
+  if (apiKeyPromptPromise) return apiKeyPromptPromise;
+
+  apiKeyPromptPromise = (async () => {
+    const entered = askApiKey();
+    if (entered) setApiKey(entered);
+    return entered;
+  })();
+  try {
+    return await apiKeyPromptPromise;
+  } finally {
+    apiKeyPromptPromise = null;
+  }
+}
 
 async function request(path, options = {}) {
   const url = path.startsWith("http") ? path : BASE + path;
   let res;
+  let key = getApiKey();
   try {
-    res = await fetch(url, options);
+    res = await fetch(url, withApiKey(options, key));
+    if (res.status === 401 && !path.includes("/api/health")) {
+      const newKey = await getKeyAfter401(key);
+      if (newKey && newKey !== key) {
+        key = newKey;
+        res = await fetch(url, withApiKey(options, key));
+      }
+    }
   } catch (networkErr) {
     const err = new Error("Sin conexión con el servidor");
     err.cause = networkErr;

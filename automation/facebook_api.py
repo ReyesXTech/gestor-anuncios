@@ -4,11 +4,13 @@ Cliente HTTP de la API de listings de gestor-anuncios.
 Endpoint: GET /api/listings/publishable
 """
 
+import os
 import time
 from typing import Optional
 
 import requests
 
+API_KEY = os.environ.get("API_KEY", "").strip()
 DEFAULT_BASE_URL = "http://127.0.0.1:8000"
 DEFAULT_LIMIT = 100
 DEFAULT_TIMEOUT = 30
@@ -39,7 +41,8 @@ def fetch_publishable(
     if require_page:
         params["require_page"] = "true"
 
-    r = requests.get(url, params=params, timeout=timeout)
+    headers = {"X-API-Key": API_KEY} if API_KEY else {}
+    r = requests.get(url, params=params, headers=headers, timeout=timeout)
     r.raise_for_status()
     return r.json()
 

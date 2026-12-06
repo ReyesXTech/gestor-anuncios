@@ -9,15 +9,18 @@ Reglas:
 - Si falla cualquier archivo del lote, se borran los ya escritos (atómico).
 """
 
+import io
 import uuid
 from pathlib import Path
 
 from fastapi import UploadFile
+from PIL import Image, UnidentifiedImageError
 
 from app.config import settings
 from app.utils.logger import logger
 
 ALLOWED_CONTENT_PREFIX = "image/"
+ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP", "GIF", "BMP"}
 
 # Mapeo content-type → extensión. Si el content-type no está, se intenta
 # deducir del filename del upload.
@@ -55,6 +58,29 @@ def validate_upload(file: UploadFile, max_mb: int) -> None:
         )
     if size == 0:
         raise ImageValidationError(f"'{file.filename}' is empty")
+
+    # Validate real bytes, not just the content-type header.
+    data = file.file.read()
+    file.file.seek(0)
+    try:
+        with Image.open(io.BytesIO(data)) as img:
+            fmt = (img.format or "").upper()
+            width, height = img.size
+            img.verify()
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
+        raise ImageValidationError(
+            f"'{file.filename}' no es una imagen válida"
+        ) from exc
+
+    if fmt not in ALLOWED_FORMATS:
+        raise ImageValidationError(
+            f"'{file.filename}' tiene un formato no permitido: {fmt or 'desconocido'}"
+        )
+    if width * height > settings.max_image_pixels:
+        raise ImageValidationError(
+            f"'{file.filename}' excede el límite de píxeles "
+            f"({settings.max_image_pixels:,})"
+        )
 
 
 def _resolve_extension(file: UploadFile) -> str:

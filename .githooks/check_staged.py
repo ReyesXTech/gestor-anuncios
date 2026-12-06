@@ -72,6 +72,7 @@ ALLOWED_SUBSTRINGS = (
     "<",
     "+5350000000",
     "+53XXXXXXXX",
+    "test-key",
 )
 
 

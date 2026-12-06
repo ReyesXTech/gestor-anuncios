@@ -1,3 +1,4 @@
+import secrets
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -36,11 +37,36 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:8000", "http://127.0.0.1:8000"],
+    allow_origins=settings.cors_origin_list,
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def api_key_guard(request: Request, call_next):
+    """Optional API key. Local use keeps working when API_KEY is unset."""
+    if (
+        settings.api_key
+        and request.url.path.startswith("/api/")
+        and request.url.path != "/api/health"
+    ):
+        provided = request.headers.get("X-API-Key", "")
+        if not secrets.compare_digest(provided, settings.api_key):
+            return JSONResponse(
+                status_code=401, content={"ok": False, "error": "Unauthorized"}
+            )
+    return await call_next(request)
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    return response
 
 
 @app.exception_handler(Exception)
@@ -51,7 +77,7 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
         content={
             "ok": False,
             "error": "Internal server error",
-            "detail": str(exc),
+            "detail": str(exc) if settings.debug_errors else "Internal server error",
         },
     )
 
