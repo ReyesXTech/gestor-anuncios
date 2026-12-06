@@ -134,10 +134,15 @@ fi
 if [ "$MODE" = "dry-run" ]; then
     log "RESULTADO: dry-run correcto. No se movió nada."
     log "Para aplicar: bash scripts/migrate-data.sh --apply"
-else
+    [ "$ACTION" = "rollback" ] && log "Rollback dry-run: bash scripts/migrate-data.sh --rollback --apply"
+elif [ "$ACTION" = "migrate" ]; then
     log "RESULTADO: migración aplicada."
     log "Reinicia el backend para que cargue $DATA_DIR/.env"
     log "Rollback: bash scripts/migrate-data.sh --rollback --apply"
+else
+    log "RESULTADO: rollback aplicado. Los datos volvieron al repositorio."
+    log "Reinicia el backend (volverá a usar el .env legacy)."
+    log "Volver a migrar: bash scripts/migrate-data.sh --apply"
 fi
 
 # Pendiente consciente (Fase 1): automation/jobs y automation/diagnostico
