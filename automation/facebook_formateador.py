@@ -18,6 +18,8 @@ import urllib.parse
 from pathlib import Path
 from decimal import Decimal, InvalidOperation
 
+from runtime_paths import uploads_dir
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 PM_LABELS = {
@@ -90,7 +92,13 @@ def _resolver_imagenes(raw_images: list) -> list:
         rel = img.get("path")
         if not rel:
             continue
-        abs_path = BASE_DIR / rel
+        rel_path = Path(rel)
+        if rel_path.is_absolute():
+            abs_path = rel_path
+        elif rel_path.parts and rel_path.parts[0] == "uploads":
+            abs_path = uploads_dir() / Path(*rel_path.parts[1:])
+        else:
+            abs_path = BASE_DIR / rel_path
         if abs_path.is_file():
             result.append(str(abs_path))
         else:

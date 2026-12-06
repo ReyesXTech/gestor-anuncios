@@ -13,9 +13,11 @@ import time
 from pydoll.browser import Chrome
 from pydoll.browser.options import ChromiumOptions
 
+from runtime_paths import chrome_profile_dir, state_file
+
 _HERE        = os.path.dirname(os.path.abspath(__file__))
-_PROFILE_DIR = os.path.join(_HERE, "chrome_profile")
-COOKIES_BACKUP = os.path.join(_HERE, "fb_cookies_backup.json")
+_PROFILE_DIR = str(chrome_profile_dir())
+COOKIES_BACKUP = str(state_file("fb_cookies_backup.json"))
 
 
 async def main():
@@ -62,7 +64,7 @@ async def main():
 
         print("\n⏳ Esperando 3s para sincronizar el perfil a disco...")
         await asyncio.sleep(3)
-        print("🔒 Cerrando. El perfil queda guardado en chrome_profile/")
+        print("🔒 Cerrando. El perfil queda guardado en:")
         print(f"   Ruta: {_PROFILE_DIR}")
 
 

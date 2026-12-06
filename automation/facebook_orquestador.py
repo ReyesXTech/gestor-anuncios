@@ -30,10 +30,11 @@ from facebook_publicar_uno import (
     get_page_for_category,
     log_step,
 )
+from runtime_paths import chrome_profile_dir, state_file
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_PROFILE_DIR = os.path.join(_HERE, "chrome_profile")
-ESTADO_FILE = os.path.join(_HERE, "estado_lote.json")
+_PROFILE_DIR = str(chrome_profile_dir())
+ESTADO_FILE = str(state_file("estado_lote.json"))
 
 FACEBOOK_HOME = "https://www.facebook.com/"
 # Espera entre tandas del mismo anuncio.

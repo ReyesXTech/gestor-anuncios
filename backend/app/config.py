@@ -1,13 +1,33 @@
+import os
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
+DEFAULT_DATA_DIR = Path.home() / ".local/share/gestor-anuncios"
+
+
+def _bootstrap_data_dir() -> Path:
+    """Resolve DATA_DIR before loading .env (bootstrap problem).
+
+    Priority:
+    1. GESTOR_DATA_DIR env var (explicit override).
+    2. ~/.local/share/gestor-anuncios (Linux/WSL default).
+    """
+    raw = os.environ.get("GESTOR_DATA_DIR", "").strip()
+    return Path(raw).expanduser().resolve() if raw else DEFAULT_DATA_DIR
+
+
+DATA_DIR = _bootstrap_data_dir()
+ENV_FILE = DATA_DIR / ".env"
+if not ENV_FILE.is_file():
+    # Fallback for installations that have not migrated yet.
+    ENV_FILE = BASE_DIR / ".env"
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=BASE_DIR / ".env",
+        env_file=ENV_FILE,
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -20,14 +40,46 @@ class Settings(BaseSettings):
     user_phone: str
 
     @property
+    def data_dir(self) -> Path:
+        return DATA_DIR
+
+    @property
+    def base_dir(self) -> Path:
+        return BASE_DIR
+
+    def _resolve_runtime_dir(self, configured: str) -> Path:
+        """Resolve a runtime directory with legacy fallback.
+
+        After migration, the directory lives under DATA_DIR. Before migration
+        (or if DATA_DIR is empty), an existing legacy directory inside the
+        repository is used so the app keeps working without downtime.
+        """
+        raw = Path(configured).expanduser()
+        candidate = raw if raw.is_absolute() else DATA_DIR / raw
+        legacy = raw if raw.is_absolute() else BASE_DIR / raw
+
+        if candidate.exists():
+            return candidate
+        if legacy.exists():
+            return legacy
+        candidate.mkdir(parents=True, exist_ok=True)
+        return candidate
+
+    @property
     def upload_path(self) -> Path:
-        p = BASE_DIR / self.upload_dir
+        p = self._resolve_runtime_dir(self.upload_dir)
         p.mkdir(parents=True, exist_ok=True)
         return p
 
     @property
     def log_path(self) -> Path:
-        p = BASE_DIR / self.log_dir
+        p = self._resolve_runtime_dir(self.log_dir)
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+
+    @property
+    def backup_path(self) -> Path:
+        p = DATA_DIR / "backups"
         p.mkdir(parents=True, exist_ok=True)
         return p
 

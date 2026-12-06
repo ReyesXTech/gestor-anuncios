@@ -18,11 +18,13 @@ import traceback
 
 from pydoll.exceptions import ElementNotFound, WaitElementTimeout
 
+from runtime_paths import chrome_profile_dir
+
 # ---------------------------------------------------------------------
 # RUTAS Y CONFIG
 # ---------------------------------------------------------------------
 _HERE        = os.path.dirname(os.path.abspath(__file__))
-_PROFILE_DIR = os.path.join(_HERE, "chrome_profile")
+_PROFILE_DIR = str(chrome_profile_dir())
 
 TARGET_PAGE_NAME = "Servicio de Automatización de Software"
 
