@@ -10,12 +10,13 @@ Design decisions:
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import BigInteger, DateTime, Integer, String, func
+from sqlalchemy import BigInteger, DateTime, ForeignKey, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
 if TYPE_CHECKING:
+    from app.models.facebook_page import FacebookPage
     from app.models.listing import Listing
 
 
@@ -28,6 +29,12 @@ class Category(Base):
     color: Mapped[str | None] = mapped_column(String(7), nullable=True)
     description: Mapped[str | None] = mapped_column(String(300), nullable=True)
     sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    facebook_page_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        ForeignKey("facebook_page.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -35,6 +42,9 @@ class Category(Base):
     listings: Mapped[list["Listing"]] = relationship(
         back_populates="category",
         passive_deletes=True,
+    )
+    facebook_page: Mapped["FacebookPage | None"] = relationship(
+        back_populates="categories",
     )
 
     def __repr__(self) -> str:

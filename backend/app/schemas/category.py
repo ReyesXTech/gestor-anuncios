@@ -6,6 +6,7 @@ from typing import Annotated
 from pydantic import BaseModel, Field, field_validator
 
 from app.schemas.common import OrmBase
+from app.schemas.facebook_page import FacebookPageBrief
 
 
 COLOR_PATTERN = r"^#[0-9a-fA-F]{6}$"
@@ -51,6 +52,7 @@ class CategoryBrief(OrmBase):
     name: str
     slug: str
     color: str | None = None
+    facebook_page: FacebookPageBrief | None = None
 
 
 class CategoryOut(OrmBase):
@@ -62,6 +64,7 @@ class CategoryOut(OrmBase):
     color: str | None = None
     description: str | None = None
     sort_order: int
+    facebook_page: FacebookPageBrief | None = None
     created_at: datetime
 
 

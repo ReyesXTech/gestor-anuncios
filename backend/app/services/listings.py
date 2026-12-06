@@ -17,7 +17,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from fastapi import UploadFile
 from sqlalchemy import and_, asc, case, desc, func, literal, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.config import settings
 from app.enums import CommissionType, Currency, PaymentMethod, PlantaType
@@ -394,6 +394,9 @@ def list_listings(db: Session, f: ListingFilters) -> list[Listing]:
 
     stmt = (
         select(Listing)
+        .options(
+            joinedload(Listing.category).joinedload(Category.facebook_page),
+        )
         .outerjoin(src, src.c.currency == Listing.price_currency)
         .outerjoin(dst, dst.c.currency == literal(f.base_currency.value, type_=CurrencyEnum))
     )
@@ -599,6 +602,7 @@ def serialize_listing(
             name=listing.category.name,
             slug=listing.category.slug,
             color=listing.category.color,
+            facebook_page=listing.category.facebook_page,
         )
 
     # --- Focused equivalents (CUP <-> USD) with effective provider rates ---

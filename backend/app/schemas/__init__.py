@@ -8,6 +8,12 @@ from app.schemas.category import (
     CategoryWithCount,
 )
 from app.schemas.exchange_rate import RateOut, RatesListOut, RatesUpdateIn
+from app.schemas.facebook_page import (
+    CategoryPageUpdateIn,
+    FacebookPageBrief,
+    FacebookPageIn,
+    FacebookPageOut,
+)
 from app.schemas.listing_commission_rate import (CommissionRateIn, CommissionRateOut)
 from app.schemas.listing_variant import (ListingVariantIn, ListingVariantOut)
 from app.schemas.listing import (
@@ -47,6 +53,8 @@ __all__ = [
     "CommissionRateIn", "CommissionRateOut",
     "ListingVariantIn", "ListingVariantOut",
     "CategoryBrief", "CategoryIn", "CategoryOut", "CategoryWithCount",
+    "FacebookPageBrief", "FacebookPageIn", "FacebookPageOut",
+    "CategoryPageUpdateIn",
     "OrmBase", "Currency", "CommissionType", "PaymentMethod",
     "ListingIn", "ListingOut", "ListingDetailOut", "ListingOrderIn",
     "ImageOut", "ProviderBrief",

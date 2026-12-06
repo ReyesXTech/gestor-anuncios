@@ -2,6 +2,7 @@
 
 from app.models.category import Category
 from app.models.exchange_rate import ExchangeRate
+from app.models.facebook_page import FacebookPage
 from app.models.image import Image
 from app.models.listing import Listing
 from app.models.provider import Provider
@@ -15,6 +16,7 @@ from app.models.setting import Setting
 __all__ = [
     "Category",
     "ExchangeRate",
+    "FacebookPage",
     "Image",
     "Listing",
     "Provider", "ProviderVoucher", "ProviderAsset",

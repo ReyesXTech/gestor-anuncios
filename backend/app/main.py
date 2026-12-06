@@ -10,6 +10,7 @@ from app.routers import (
     automation,
     categories,
     exchange_rates,
+    facebook_pages,
     listings,
     preferences,
     providers,
@@ -63,6 +64,7 @@ def health():
 # --- Routers ---
 app.include_router(automation.router)
 app.include_router(categories.router)
+app.include_router(facebook_pages.router)
 app.include_router(exchange_rates.router)
 app.include_router(preferences.router)
 app.include_router(providers.router)

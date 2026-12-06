@@ -28,6 +28,7 @@ from app.services.exchange_rates import (
     get_rates,
     load_effective_rates_for_providers,
 )
+from app.services.facebook_pages import get_default_page, resolve_publish_target
 from app.services.images import ImageValidationError
 from app.services.sales import get_listing_sales_aggregates
 from fastapi.encoders import jsonable_encoder
@@ -232,15 +233,19 @@ def publishable_list_endpoint(
     ),
     limit: int = Query(100, ge=1, le=500),
     offset: int = Query(0, ge=0),
+    require_page: bool = False,
     db: Session = Depends(get_db),
 ):
     """Paginated list of publishable listings.
 
     Only includes listings with: title, description, price > 0.
+    With `require_page=true`, listings without a Facebook destination are
+    counted as skipped with reason "Sin página configurada".
     Invalid listings are counted in `skipped_count` and previewed in
     `skipped_preview`. They do NOT count towards `total` or pagination.
     """
     resolved_base = get_base_currency(db)
+    default_page = get_default_page(db)
 
     # --- Parse filters ---
     provider_ids: list[int] | None = None
@@ -302,6 +307,18 @@ def publishable_list_endpoint(
     if order == "created_asc":
         all_publishable = list(reversed(all_publishable))
 
+    # With require_page, a listing without destination is not publishable
+    # for a browser-driven publisher (but stays visible to generic clients).
+    page_skipped: list[Listing] = []
+    if require_page:
+        with_page = []
+        for listing in all_publishable:
+            if resolve_publish_target(listing, default_page) is not None:
+                with_page.append(listing)
+            else:
+                page_skipped.append(listing)
+        all_publishable = with_page
+
     total = len(all_publishable)
     paginated = all_publishable[offset : offset + limit]
     has_more = offset + limit < total
@@ -331,9 +348,18 @@ def publishable_list_endpoint(
         skipped_preview.append(
             SkippedItem(id=lst.id, title=lst.title or "", reason=reason or "Desconocido")
         )
+    for lst in page_skipped[:20]:
+        skipped_preview.append(
+            SkippedItem(
+                id=lst.id,
+                title=lst.title or "",
+                reason="Sin página configurada",
+            )
+        )
+    skipped_preview = skipped_preview[:20]
 
     # --- Serialize ---
-    items = [serialize_publishable(lst) for lst in paginated]
+    items = [serialize_publishable(lst, default_page) for lst in paginated]
 
     return PublishableListResponse(
         total=total,
@@ -341,7 +367,7 @@ def publishable_list_endpoint(
         offset=offset,
         has_more=has_more,
         listings=items,
-        skipped_count=len(invalid_listings),
+        skipped_count=len(invalid_listings) + len(page_skipped),
         skipped_preview=skipped_preview,
     )
 
@@ -349,6 +375,7 @@ def publishable_list_endpoint(
 @router.get("/publishable/{listing_id}", response_model=PublishableListing)
 def publishable_one_endpoint(
     listing_id: int,
+    require_page: bool = False,
     db: Session = Depends(get_db),
 ):
     """Return a single publishable listing. 404 if not found, 422 if not publishable."""
@@ -360,7 +387,13 @@ def publishable_one_endpoint(
     if not ok:
         raise HTTPException(status_code=422, detail=f"Not publishable: {reason}")
 
-    return serialize_publishable(listing)
+    default_page = get_default_page(db)
+    if require_page and resolve_publish_target(listing, default_page) is None:
+        raise HTTPException(
+            status_code=422, detail="Not publishable: Sin página configurada"
+        )
+
+    return serialize_publishable(listing, default_page)
 
 
 @router.get("/{listing_id}/publication-text")

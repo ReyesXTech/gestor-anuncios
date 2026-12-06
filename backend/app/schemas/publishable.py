@@ -7,6 +7,7 @@ snapshots, sales aggregates.
 
 from datetime import datetime
 from decimal import Decimal
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -29,6 +30,14 @@ class PublishableImage(BaseModel):
     absolute_url: str  # full URL
     sort_order: int
     send_to_facebook: bool = True
+
+
+class PublishTarget(BaseModel):
+    """Facebook page resolved by the backend for this listing."""
+
+    page_id: int
+    page_name: str
+    source: Literal["category", "default"]
 
 
 class PublishableListing(BaseModel):
@@ -54,6 +63,7 @@ class PublishableListing(BaseModel):
     effective_messaging: str | None = None
 
     category: CategoryBrief | None = None
+    publish_target: PublishTarget | None = None
 
     created_at: datetime
 

@@ -18,8 +18,9 @@ from app.enums import Currency
 from app.models import Listing
 from app.schemas.category import CategoryBrief
 from app.schemas.publishable import (
-    PublishableImage, PublishableListing, VariantBrief,
+    PublishableImage, PublishableListing, PublishTarget, VariantBrief,
 )
+from app.services.facebook_pages import resolve_publish_target
 from app.services.listings import _effective_messaging
 
 
@@ -59,10 +60,13 @@ def _compute_publish_price(listing: Listing) -> tuple[Decimal | None, Currency |
     return listing.price, listing.price_currency
 
 
-def serialize_publishable(listing: Listing) -> PublishableListing:
+def serialize_publishable(
+    listing: Listing, default_page=None
+) -> PublishableListing:
     """Convert an ORM Listing into a PublishableListing.
 
     Assumes the listing has already passed `is_publishable`.
+    `default_page` is the active default page, resolved once per request.
     """
     price, currency = _compute_publish_price(listing)
     price = (price or Decimal("0")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
@@ -88,7 +92,10 @@ def serialize_publishable(listing: Listing) -> PublishableListing:
             name=listing.category.name,
             slug=listing.category.slug,
             color=listing.category.color,
+            facebook_page=listing.category.facebook_page,
         )
+
+    target = resolve_publish_target(listing, default_page)
 
     return PublishableListing(
         id=listing.id,
@@ -115,5 +122,6 @@ def serialize_publishable(listing: Listing) -> PublishableListing:
         messaging_included=listing.messaging_included,
         effective_messaging=effective_messaging,
         category=category_brief,
+        publish_target=PublishTarget(**target) if target else None,
         created_at=listing.created_at,
     )

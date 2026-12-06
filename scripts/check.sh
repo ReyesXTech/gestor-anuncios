@@ -216,7 +216,7 @@ if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
         # Tables exist?
         TABLES=$(docker exec postgres-gestor psql -U gestor -d gestor_anuncios -tAc \
                  "SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY 1;" 2>/dev/null | tr '\n' ' ')
-        for t in alembic_version exchange_rate image listing provider sale setting category; do
+        for t in alembic_version exchange_rate image listing provider sale setting category facebook_page; do
             if echo "$TABLES" | grep -qw "$t"; then
                 ok "table: $t"
             else

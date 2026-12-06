@@ -11,7 +11,7 @@ import re
 import unicodedata
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.models import Category, Listing
 from app.schemas.category import CategoryIn
@@ -77,6 +77,7 @@ def list_categories(db: Session) -> list[dict]:
     )
     stmt = (
         select(Category, func.coalesce(count_subq.c.cnt, 0))
+        .options(joinedload(Category.facebook_page))
         .outerjoin(count_subq, count_subq.c.category_id == Category.id)
         .order_by(Category.sort_order.asc(), Category.name.asc())
     )
@@ -89,6 +90,7 @@ def list_categories(db: Session) -> list[dict]:
             "color": cat.color,
             "description": cat.description,
             "sort_order": cat.sort_order,
+            "facebook_page": cat.facebook_page,
             "created_at": cat.created_at,
             "listing_count": int(cnt or 0),
         }
@@ -114,6 +116,7 @@ def get_category_with_count(db: Session, category_id: int) -> dict | None:
         "color": cat.color,
         "description": cat.description,
         "sort_order": cat.sort_order,
+        "facebook_page": cat.facebook_page,
         "created_at": cat.created_at,
         "listing_count": int(cnt),
     }
