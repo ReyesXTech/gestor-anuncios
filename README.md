@@ -20,7 +20,7 @@ Aplicación web **local para un solo usuario** que centraliza anuncios, proveedo
 - **Categorías** reordenables con color y slug automático.
 - **Ventas** con histórico inmutable: congela precio, comisión y proveedor al momento de vender.
 - **Resumen y rankings** semanales por producto y proveedor.
-- **Publicación automática** vía `/api/listings/publishable` y un orquestador de Facebook incluido.
+- **Publicación en Facebook** con páginas configurables por categoría, página predeterminada opcional y orquestador Pydoll incluido.
 
 ## 🧠 Cómo funciona
 
@@ -120,6 +120,20 @@ bash run.sh publish --category=casas --max-pages=2
 ```
 
 El estado del lote es reanudable y los jobs se controlan desde `/api/automation`.
+
+## 📣 Configurar páginas de Facebook
+
+1. Abre la pestaña **Publicación**.
+2. Añade cada página con el **nombre exacto** que muestra Facebook.
+3. Marca una como **predeterminada** (opcional).
+4. Asigna una página a cada categoría.
+
+Reglas:
+
+- Si la categoría tiene página, se usa esa.
+- Si no, se usa la predeterminada.
+- Si tampoco hay, el anuncio se **omite** con motivo `Sin página configurada`; nunca se publica en un sitio arbitrario.
+- La automatización pide `require_page=true` para no recibir anuncios sin destino.
 
 ## 📁 Estructura
 

@@ -152,6 +152,16 @@ export const api = {
   bulkDeleteListings: (body) => request("/api/listings/bulk-delete", jsonBody(body)),
   reorderCategories: (items) => request("/api/categories/reorder", jsonBody({ items })),
 
+  // --- facebook pages ---
+  listFacebookPages: () => request("/api/facebook-pages"),
+  createFacebookPage: (body) => request("/api/facebook-pages", jsonBody(body)),
+  updateFacebookPage: (id, body) =>
+    request(`/api/facebook-pages/${id}`, jsonBodyPut(body)),
+  deleteFacebookPage: (id) =>
+    request(`/api/facebook-pages/${id}`, { method: "DELETE" }),
+  setCategoryFacebookPage: (id, pageId) =>
+    request(`/api/categories/${id}/facebook-page`, jsonBodyPut({ page_id: pageId })),
+
   // --- automation ---
   startAutomationLogin: () =>
     request("/api/automation/login", { method: "POST" }),

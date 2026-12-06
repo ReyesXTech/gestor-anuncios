@@ -27,6 +27,7 @@ def fetch_publishable(
     order: str = "created_desc",
     base_url: str = DEFAULT_BASE_URL,
     timeout: int = DEFAULT_TIMEOUT,
+    require_page: bool = False,
 ) -> dict:
     """Llama al endpoint y devuelve el JSON crudo."""
     url = f"{base_url}/api/listings/publishable"
@@ -35,6 +36,8 @@ def fetch_publishable(
         params["categories"] = categories
     if providers:
         params["providers"] = providers
+    if require_page:
+        params["require_page"] = "true"
 
     r = requests.get(url, params=params, timeout=timeout)
     r.raise_for_status()
@@ -49,6 +52,7 @@ def fetch_all_publishable(
     base_url: str = DEFAULT_BASE_URL,
     max_pages: int = DEFAULT_MAX_PAGES,
     timeout: int = DEFAULT_TIMEOUT,
+    require_page: bool = False,
 ) -> list[dict]:
     """Itera el endpoint hasta has_more=False o max_pages alcanzado."""
     todos = []
@@ -62,6 +66,7 @@ def fetch_all_publishable(
             categories=categories, providers=providers,
             limit=limit, offset=offset,
             order=order, base_url=base_url, timeout=timeout,
+            require_page=require_page,
         )
 
         listings = data.get("listings", [])

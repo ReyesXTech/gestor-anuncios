@@ -7,12 +7,14 @@ import { toastError, toastInfo, toastSuccess } from "./ui/toast.js";
 
 import * as listingsView from "./vistas/listings.js?v=20261004b";
 import * as providersView from "./vistas/providers.js?v=20261004b";
+import * as publicationView from "./vistas/publication.js?v=20261207";
 import * as ratesView from "./vistas/rates.js?v=20261004b";
 import * as salesView from "./vistas/sales.js?v=20261004b";
 
 const VIEWS = {
   listings: listingsView,
   providers: providersView,
+  publication: publicationView,
   sales: salesView,
   rates: ratesView,
 };

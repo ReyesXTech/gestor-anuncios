@@ -26,23 +26,6 @@ from runtime_paths import chrome_profile_dir
 _HERE        = os.path.dirname(os.path.abspath(__file__))
 _PROFILE_DIR = str(chrome_profile_dir())
 
-TARGET_PAGE_NAME = "Servicio de Automatización de Software"
-
-
-# Mapa: category_id → nombre EXACTO de la Página en Facebook
-CATEGORY_PAGES = {
-    # Las claves deben coincidir EXACTAMENTE con Category.slug en la BD.
-    "casas":                "Venta de Casas - Ventas JR",
-    "vehiculos-electricos": "Venta de Motos Electricas - Ventas JR",
-    "electrodomesticos":    "Venta de Electrodomésticos - Ventas JR",
-    "paneles-inversores":   "Venta de Paneles e Inversores - Ventas JR",
-    "alimentos":            "Venta de Alimentos - Ventas JR",
-    # ⚠️ CONFIRMAR los nombres exactos de estas páginas en Facebook:
-    "combustibles":         "Venta de Combustibles - Ventas JR",
-    "estaciones-energia":   "Venta de Estaciones de Energía",
-}
-
-
 def normalizar(s: str) -> str:
     """Minúsculas + sin tildes + sin espacios dobles, para comparar."""
     import unicodedata
@@ -51,14 +34,6 @@ def normalizar(s: str) -> str:
     nfkd = unicodedata.normalize("NFD", s)
     sin_tildes = "".join(c for c in nfkd if unicodedata.category(c) != "Mn")
     return " ".join(sin_tildes.lower().split())
-
-
-def get_page_for_category(category_slug) -> str:
-    """Devuelve el nombre exacto de la Página para un category_slug."""
-    if not category_slug:
-        return TARGET_PAGE_NAME
-    key = str(category_slug).strip().lower()
-    return CATEGORY_PAGES.get(key, TARGET_PAGE_NAME)
 
 MAX_GROUPS_PER_PUBLISH = 9
 
@@ -2151,9 +2126,13 @@ async def ejecutar_publicacion_facebook(tab, data: dict, excluidos: set = None, 
     if excluidos is None:
         excluidos = set()
 
-    # Resolver el nombre de la página (por parámetro o desde la categoría del anuncio)
+    # El backend resuelve la página y la incluye en cada anuncio.
     if page_name is None:
-        page_name = get_page_for_category(data.get("category_slug"))
+        page_name = (data.get("page_name") or "").strip()
+    if not page_name:
+        raise ValueError(
+            f"El anuncio {data.get('id', '?')} no tiene página de Facebook configurada."
+        )
 
     await limpiar_estado_composer(tab)
 
@@ -2170,7 +2149,7 @@ async def ejecutar_publicacion_facebook(tab, data: dict, excluidos: set = None, 
     if verificar_pagina:
         await asegurar_pagina_profesional(tab, page_name)
     else:
-        log_step("   ⏭️  Omitiendo verificación de página (ya confirmada en esta categoría).")
+        log_step("   ⏭️  Omitiendo verificación de página (ya confirmada en esta página).")
     await abrir_composer(tab)
     await escribir_texto(tab, texto)
     await subir_imagenes(tab, imagenes_abs)

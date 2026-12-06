@@ -27,7 +27,6 @@ from facebook_api import fetch_all_publishable
 from facebook_formateador import formatear_lote
 from facebook_publicar_uno import (
     ejecutar_publicacion_facebook,
-    get_page_for_category,
     log_step,
 )
 from runtime_paths import chrome_profile_dir, state_file
@@ -162,6 +161,7 @@ def preparar_anuncios(categories, providers, max_pages, batch_size=0):
     try:
         raw = fetch_all_publishable(
             categories=categories, providers=providers, max_pages=max_pages,
+            require_page=True,
         )
     except Exception as e:
         log_step(f"❌ Error consultando la API: {type(e).__name__}: {e}")
@@ -174,32 +174,32 @@ def preparar_anuncios(categories, providers, max_pages, batch_size=0):
     log_step(f"📦 Formateando {len(raw)} listings crudos...")
     formateados = formatear_lote(raw)
 
-    # Orden base: por categoría, manteniendo el orden de la API
-    formateados.sort(key=lambda a: (a.get("category_slug") or "zzz_sin_categoria",))
+    # Orden base: por página de Facebook, manteniendo el orden de la API
+    formateados.sort(key=lambda a: (a.get("page_name") or "zzz_sin_pagina",))
 
-    # Round-robin: interleave por categorías en bloques de `batch_size`
+    # Round-robin: interleave por páginas en bloques de `batch_size`
     if batch_size and batch_size > 0:
         grupos: dict = {}
         for a in formateados:
-            cat = a.get("category_slug") or "zzz_sin_categoria"
-            grupos.setdefault(cat, []).append(a)
+            page = a.get("page_name") or "zzz_sin_pagina"
+            grupos.setdefault(page, []).append(a)
 
         ordenadas = []
-        cats = list(grupos.keys())
-        while any(grupos[c] for c in cats):
-            for c in cats:
-                lote = grupos[c][:batch_size]
+        pages = list(grupos.keys())
+        while any(grupos[p] for p in pages):
+            for p in pages:
+                lote = grupos[p][:batch_size]
                 ordenadas.extend(lote)
-                grupos[c] = grupos[c][batch_size:]
+                grupos[p] = grupos[p][batch_size:]
         formateados = ordenadas
         log_step(f"🔀 Round-robin activado (batch_size={batch_size})")
 
     # Log del agrupamiento final
     from itertools import groupby
     resumen = []
-    for slug, grupo in groupby(formateados, key=lambda a: a.get("category_slug")):
-        resumen.append(f"{slug or 'sin_cat'}={len(list(grupo))}")
-    log_step(f"📦 {len(formateados)} anuncios listos. Agrupados: {', '.join(resumen)}")
+    for page, grupo in groupby(formateados, key=lambda a: a.get("page_name")):
+        resumen.append(f"{page or 'sin_pagina'}={len(list(grupo))}")
+    log_step(f"📦 {len(formateados)} anuncios listos. Páginas: {', '.join(resumen)}")
     return formateados
 
 
@@ -270,7 +270,7 @@ async def orquestar(categories, providers, max_pages, batch_size, mode):
     log_step("🌐 Navegador abierto.")
 
     pagina_verificada = False
-    categoria_actual = None
+    pagina_actual = None
 
     await tab.go_to(FACEBOOK_HOME)
     await asyncio.sleep(1)
@@ -291,13 +291,17 @@ async def orquestar(categories, providers, max_pages, batch_size, mode):
             else:
                 grupos_publicados = []
 
-            cat_anuncio = anuncio.get("category_slug")
-            if cat_anuncio != categoria_actual:
+            page_name = (anuncio.get("page_name") or "").strip()
+            if not page_name:
+                log_step(f"   ⏭️  id={aid} omitido: sin página configurada.")
+                continue
+
+            if page_name != pagina_actual:
                 log_step("")
                 log_step("═" * 62)
-                log_step(f"🔄 CAMBIO DE CATEGORÍA: {categoria_actual} → {cat_anuncio}")
+                log_step(f"🔄 CAMBIO DE PÁGINA: {pagina_actual} → {page_name}")
                 log_step("═" * 62)
-                categoria_actual = cat_anuncio
+                pagina_actual = page_name
                 pagina_verificada = False
 
             log_step("")
@@ -317,7 +321,6 @@ async def orquestar(categories, providers, max_pages, batch_size, mode):
                     (g["name"], g["occurrence"])
                     for g in grupos_publicados
                 )
-                page_name = get_page_for_category(cat_anuncio)
                 pedir_verificacion = not pagina_verificada
 
                 resultado = await publicar_con_reintentos(

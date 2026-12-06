@@ -176,6 +176,12 @@ def formatear_listing(raw: dict) -> dict | None:
     category = raw.get("category") or {}
     category_slug = category.get("slug")
 
+    target = raw.get("publish_target") or {}
+    page_name = (target.get("page_name") or "").strip()
+    if not page_name:
+        log_step(f"      ⏭️  id={lid} descartado: sin página configurada")
+        return None
+
     # ── Título ──
     titulo_final = _construir_titulo(title, category_slug, lid)
 
@@ -251,6 +257,8 @@ def formatear_listing(raw: dict) -> dict | None:
         "category_id": category.get("id"),
         "category_slug": category_slug,
         "category_name": category.get("name"),
+        "page_id": target.get("page_id"),
+        "page_name": page_name,
     }
 
 

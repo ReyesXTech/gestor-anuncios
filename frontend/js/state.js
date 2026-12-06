@@ -17,6 +17,7 @@ const state = {
   missingRates: [],
   providers: [],
   categories: [],
+  facebookPages: [],
   activeView: "listings",
   listingsFilters: {
     q: "",
