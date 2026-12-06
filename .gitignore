@@ -21,6 +21,10 @@ uploads/*
 logs/*
 !logs/.gitkeep
 
+# Directorio alternativo de datos (si se usa ./data en desarrollo)
+data/
+*.backup
+
 # Copias de seguridad y volcados de base de datos (contienen datos de clientes)
 backups/
 *.sql
@@ -54,6 +58,7 @@ flat-export/
 automation/.venv/
 automation/chrome_profile*/
 automation/publish_state.json
+automation/estado_lote.json
 automation/fb_cookies_backup.json
 automation/logs/*.log
 automation/jobs/
