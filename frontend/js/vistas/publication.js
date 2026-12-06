@@ -163,7 +163,7 @@ function pageRowHtml(page) {
         ${badges ? `<div class="pub-page__badges">${badges}</div>` : ""}
       </div>
       <div class="pub-page__actions">
-        ${page.is_default ? "" : `<button type="button" class="btn btn--sm" data-page-action="default">★ Predeterminada</button>`}
+        ${page.is_default ? "" : `<button type="button" class="btn btn--sm" data-page-action="default">★ Hacer predeterminada</button>`}
         <button type="button" class="btn btn--sm" data-page-action="edit">Editar</button>
         <button type="button" class="btn btn--sm btn--danger" data-page-action="delete">Eliminar</button>
       </div>
