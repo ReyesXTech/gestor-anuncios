@@ -1,6 +1,6 @@
 # 🏷️ Gestor de Anuncios
 
-Aplicación web **local para un solo usuario** que centraliza anuncios, proveedores, categorías, tasas de cambio y ventas. Expone una API pensada para que un bot externo (n8n, Pydoll) publique automáticamente en WhatsApp, Facebook y Revolico.
+Aplicación web **local para un solo usuario** que centraliza anuncios, proveedores, categorías, tasas de cambio y ventas. Expone una API pensada para que un bot externo (n8n, Pydoll) consuma los anuncios. La publicación automática incluida es para **Facebook**; WhatsApp y Revolico quedan como integraciones futuras.
 
 <p>
   <img alt="Python" src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white">
