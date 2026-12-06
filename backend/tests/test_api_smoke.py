@@ -66,8 +66,7 @@ def test_categories_list():
     assert r.status_code == 200
     data = r.json()
     assert isinstance(data, list)
-    # Should have at least the seed
-    assert len(data) >= 8
+    assert len(data) >= 1
     # Each has required fields
     for cat in data:
         assert "id" in cat

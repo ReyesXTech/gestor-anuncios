@@ -8,13 +8,19 @@ from app.main import app
 client = TestClient(app)
 
 
-def test_list_has_seed():
+def test_list_returns_categories_with_shape():
+    """No depende de categorías concretas: la BD puede ser de cualquier usuario."""
     r = client.get("/api/categories")
     assert r.status_code == 200
     data = r.json()
-    names = {c["name"] for c in data}
-    assert "Electrónica" in names
-    assert "Otros" in names
+    assert isinstance(data, list)
+    assert data, "debe existir al menos una categoría"
+    for cat in data:
+        assert cat["id"]
+        assert cat["name"].strip()
+        assert cat["slug"]
+        assert "listing_count" in cat
+        assert "facebook_page" in cat
 
 
 def test_create_and_delete():
