@@ -1,0 +1,82 @@
+:root {
+  /* Colors */
+  --bg: #0a1929;
+  --bg-elev-1: #0d2137;
+  --card: #132f4c;
+  --card-hover: #1a3a5c;
+  --border: #1e4976;
+  --border-strong: #2b5d8f;
+
+  --accent: #1e88e5;
+  --accent-hover: #1976d2;
+  --accent-2: #64b5f6;
+
+  --text: #e3f2fd;
+  --text-muted: #90a4ae;
+  --text-dim: #607d8b;
+
+  --danger: #ef5350;
+  --danger-bg: rgba(239, 83, 80, 0.12);
+  --danger-border: rgba(239, 83, 80, 0.4);
+
+  --success: #66bb6a;
+  --warning: #ffb74d;
+  --warning-bg: rgba(255, 183, 77, 0.12);
+  --warning-border: rgba(255, 183, 77, 0.4);
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+
+  /* Typography */
+  --font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    monospace;
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-base: 15px;
+  --font-size-lg: 17px;
+  --font-size-xl: 22px;
+  --font-size-2xl: 28px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
+
+  /* Layout */
+  --header-h: 60px;
+  --bottom-nav-h: 60px;
+  --content-max: 1440px;
+
+  /* Transitions */
+  --t-fast: 120ms ease;
+  --t-base: 200ms ease;
+
+  /* Z-index */
+  --z-header: 100;
+  --z-drawer: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

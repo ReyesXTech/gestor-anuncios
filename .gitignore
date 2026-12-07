@@ -1,0 +1,77 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# ===== Entorno / secretos =====
+.env
+.env.*
+*.env
+*.env.bak*
+# Mantener el ejemplo (sin secretos)
+!.env.example
+
+# ===== Datos generados / personales =====
+# Imágenes subidas y logs de la app
+uploads/*
+!uploads/.gitkeep
+logs/*
+!logs/.gitkeep
+
+# Directorio alternativo de datos (si se usa ./data en desarrollo)
+data/
+*.backup
+
+# Copias de seguridad y volcados de base de datos (contienen datos de clientes)
+backups/
+*.sql
+!docker/*.sql
+*.sql.gz
+*.dump
+*.tgz
+*.tar.gz
+*.zip
+
+# Exportaciones/backups de datos del backend
+backend/marketing_*.json
+backend/cta_plural_backup_*.json
+backend/*.json.original.*
+backend/*.bak.*
+backend/*.bak.*
+
+# Semillas que contienen datos personales/comerciales reales
+backend/seed_clientes.py
+backend/seed_extra.py
+backend/seed_yaen_extra.py
+
+# Export "flat" autogenerado (duplica el código fuente)
+flat-export/
+
+# Archivos sueltos con fecha de backup
+*.bak
+*.bak.*
+*.orig
+
+# ===== Automatización (navegador y datos de sesión) =====
+automation/.venv/
+automation/chrome_profile*/
+automation/publish_state.json
+automation/estado_lote.json
+automation/fb_cookies_backup.json
+automation/logs/*.log
+automation/jobs/
+automation/diagnostico/
+automation/media/*
+!automation/media/.gitkeep
+
+# ===== VS Code / SO =====
+.vscode/
+*.code-workspace
+.DS_Store
+Thumbs.db
